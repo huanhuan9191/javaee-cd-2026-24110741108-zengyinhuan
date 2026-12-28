@@ -1,0 +1,5 @@
+# 复制本文件为 db/db.properties 并填写本机 MySQL 账号密码
+# db/db.properties 已在 .gitignore 中排除，不会提交到仓库
+db.url=jdbc:mysql://localhost:3306/class_score_db?useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+db.user=root
+db.password=请填写本机MySQL密码
