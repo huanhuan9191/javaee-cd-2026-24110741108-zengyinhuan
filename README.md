@@ -2,12 +2,13 @@
 
 > **课程**：《Java EE及高级开发课程设计》
 > **题目名称**：班级学生成绩管理系统
-> **抽题编号**：【待填：问卷星抽题编号】　**题目类别**：班级学生成绩管理系统　**难度级别**： 综合 
-> **学号 / 姓名**：24110741108-曾银环（仓库命名格式 `javaee-cd-2025-学号-姓名`）
+> **抽题编号**：`J-4A`　**题目类别**：班级学生成绩管理系统　**难度级别**：综合
+> **学号 / 姓名**：24110741108-曾银环（24软工2班）
+> **课程仓库**：`javaee-cd-2026-24110741108-zengyinhuan`（https://github.com/huanhuan9191/javaee-cd-2026-24110741108-zengyinhuan）
 > **技术栈**：Servlet 4.0 + JSP + JSTL + JDBC + MySQL 8.0 + Maven（WAR）
 > **运行环境**：JDK 8 / Tomcat 9.0 / MySQL 8.0
 > **架构**：MVC 分层（entity / dao / servlet / filter / util）
-> **仓库标签**：`v0.1` 需求冻结 → `v0.2` 架构评审 → `v0.5` 中期版本 → `v1.0` 答辩版本
+> **仓库标签**：`v0.1` 需求冻结 → `v0.2` 架构评审 → `v0.5` 中期版本 → `v1.0` 答辩验收版本
 
 ---
 
@@ -17,7 +18,7 @@
 | 功能 | 说明 |
 |---|---|
 | 成绩录入 | 选择「班级 + 课程 + 考试类型」，整班学生一次提交；已录入的分数自动回填，可直接修改覆盖 |
-| 成绩统计 | 参考人数、平均分、最高分、最低分、及格率、优秀率、五档分数段分布图、成绩排名表 |
+| 成绩统计 | 参考人数、平均分、最高分、最低分、及格率、优秀率、五档分数段分布图、成绩排名表（五档标准见下） |
 | 权限范围 | 教师只能录入/统计自己任教的课程（`course.teacher_id`） |
 
 ### 2. 学生端
@@ -40,6 +41,18 @@
 - 登录状态校验与角色越权拦截（Filter）
 - 全站 UTF-8 中文编码（Filter）
 
+### 5. 五档分数段与等级标准（与需求、数据库触发器一致）
+
+| 档位 | 等级 | 分数区间 | 及格 | 获得学分 |
+|---|---|---|---|---|
+| 1 | 优秀 | 90 ~ 100（含 100） | 是 | 课程全额学分 |
+| 2 | 良好 | 80 ~ 89 | 是 | 课程全额学分 |
+| 3 | 中等 | 70 ~ 79 | 是 | 课程全额学分 |
+| 4 | 及格 | 60 ~ 69 | 是 | 课程全额学分 |
+| 5 | 不及格 | 0 ~ 59（含 0、59.99；空值按 0 分容错） | 否 | 0.0 |
+
+> 完整业务规则与边界值判定表见 `docs/需求/需求规格说明书.md` 第 3.5 节；等级与学分由 `db/schema.sql` 中的触发器自动派生。
+
 ---
 
 ## 二、目录结构（按课程设计方案「仓库目录与必备文件」组织）
@@ -50,15 +63,19 @@ ClassScoreManager/
 ├── AI_LOG.md                     AI 协作记录（时间/工具/目的/提示要点/产出摘要/采纳与修改）
 ├── .gitignore                    排除编译产物、IDE 配置、本地密钥与临时文件
 ├── pom.xml                       Maven 配置（war 打包，finalName=ClassScoreManager）
-├── database_init.sql             建库脚本（与 db/database_init.sql 内容一致，保留兼容旧路径）
+├── database_init.sql             一键建库脚本（与 db/database_init.sql 内容一致，兼容根目录路径）
 ├── db/
-│   └── database_init.sql         建库 + 建表 + 演示数据（一键初始化，推荐路径）
+│   ├── database_init.sql         一键建库 + 建表 + 函数/触发器/存储过程 + 演示与边界数据（推荐）
+│   ├── init_all.sql              与 database_init.sql 内容一致（一键初始化）
+│   ├── schema.sql                仅 DDL：4 张表 + 2 函数 + 3 触发器 + 2 存储过程
+│   ├── data.sql                  仅 DML：100 条成绩（含 10 条边界值 + 1 条空值）与自检查询
+│   └── db.properties.example     数据库连接配置模板（本地复制为 db.properties，不入库）
 ├── docs/
 │   ├── 需求/
-│   │   └── 需求规格说明书.md       系统边界、角色权限、用例图与用例描述、FR/NFR、验收标准、版本演进
+│   │   └── 需求规格说明书.md       系统边界、五档分数段规则、角色权限、用例、FR/NFR、验收标准、版本演进
 │   ├── 设计/
-│   │   ├── 架构设计说明书.md       分层图、模块图、部署图、ADR-001~005、安全模型
-│   │   ├── 数据库设计说明书.md     E-R 图、4 表字段、索引与查询匹配、核心 SQL、扩展性
+│   │   ├── 架构设计说明书.md       分层图（Mermaid + 文字版）、模块图、部署图、ADR-001~006、代码一致性核对
+│   │   ├── 数据库设计说明书.md     E-R 图、4 表字段、CHECK/触发器/存储过程、索引与查询匹配、边界数据
 │   │   └── 接口清单.md             11 个 Servlet 路由：路径、参数、返回、错误码
 │   └── 测试/
 │       ├── 测试用例集.md           主流程与异常路径成对设计
@@ -96,7 +113,9 @@ ClassScoreManager/
 | `class` | 班级 | cls_id, cls_name, grade, teacher_id |
 | `user` | 用户（role：0 管理员 / 1 教师 / 2 学生） | uid, username, password(MD5), real_name, role, student_no, class_id |
 | `course` | 课程 | cid, course_name, credit, teacher_id |
-| `score` | 成绩（核心表） | sid, student_id, course_id, score, exam_type，唯一键 (student_id, course_id, exam_type) |
+| `score` | 成绩（核心表） | sid, student_id, course_id, score, exam_type, grade_level（触发器派生）, earned_credit（触发器派生）；唯一键 `(student_id, course_id, exam_type)`，CHECK 值域 `0~100` |
+
+**数据库侧业务规则**：`fn_score_grade()` 计算五档等级，`fn_score_credit()` 计算获得学分；`trg_score_before_insert` / `trg_score_before_update` 自动写入派生列，`trg_course_after_update` 在学分变更时联动刷新；`sp_class_course_stat()` 用于复核统计口径，`sp_recalc_all_score_derived()` 用于批量回填。
 
 **核心统计 SQL**
 
@@ -138,7 +157,7 @@ mvn clean package -DskipTests
 
 访问地址：**http://localhost:8080/ClassScoreManager/**
 
-> 数据库连接配置在 `src/main/java/com/score/util/DBUtil.java`（URL / USER / PWD），按你的 MySQL 环境修改后重新打包。提交公开仓库前请确认该文件中的数据库密码为本地演示口令而非真实密钥；如需彻底避免敏感配置入库，可将账号密码外置到不被 Git 跟踪的本地配置文件。
+> 数据库连接配置**不写在源码中**：复制 `db/db.properties.example` 为 `db/db.properties` 并填写本机 MySQL 口令（该文件已加入 `.gitignore`，不入库）；也可设置环境变量 `DB_URL` / `DB_USER` / `DB_PASSWORD` 覆盖。`DBUtil` 按「环境变量 → 系统属性 `db.config` → `$CATALINA_HOME/conf/db.properties` → classpath `db.properties`」的优先级读取。如本机开启 MySQL 二进制日志，建库前先执行 `SET GLOBAL log_bin_trust_function_creators = 1;`。
 
 ### 方式三：IDEA
 1. `File → Open` 选择 `pom.xml`，等依赖下载完
@@ -158,7 +177,7 @@ mvn clean package -DskipTests
 | 学生 | `stu230101` | 张伟，计算机2301班 |
 | 学生 | `stu230201` | 徐明，软件工程2302班 |
 
-演示数据规模：2 个班级、3 名教师、20 名学生、5 门课程、100 条成绩（及格率约 81%）。
+演示数据规模：2 个班级、3 名教师、20 名学生、5 门课程、100 条成绩（含 10 条边界值 `100 / 90 / 89.99 / 80 / 79.99 / 70 / 69.99 / 60 / 59.99 / 0` 与 1 条 `NULL` 空值，用于验证五档分段、等级与学分派生触发器；详见 `db/data.sql` 与数据库设计说明书第九节）。
 
 ---
 
@@ -196,6 +215,8 @@ mvn clean package -DskipTests
 | 登录提示账号密码错误 | 确认数据库已执行 `database_init.sql`（密码为 123456 的 MD5） |
 | 中文乱码 | 确认 `EncodingFilter` 生效、数据库为 `utf8mb4`、连接串带 `characterEncoding=utf8` |
 | 教师登录后看不到课程 | 该教师没有任教课程时系统会自动展示全部课程，可用 admin 在「课程管理」里指派 |
+| 8080 端口被占用 | 先关掉已有 Tomcat 进程，或改 `conf/server.xml` 的 Connector 端口 |
+| 创建函数报 `log_bin_trust_function_creators` 错误 | 执行 `SET GLOBAL log_bin_trust_function_creators = 1;` 后重跑 `db/database_init.sql` |
 
 ---
 
@@ -208,7 +229,7 @@ mvn clean package -DskipTests
 | 数据库设计说明书 | `docs/设计/数据库设计说明书.md` | E-R 图、表结构、索引与查询匹配、核心 SQL、扩展性 |
 | 接口清单 | `docs/设计/接口清单.md` | 11 个 Servlet 路由的路径、参数、返回与错误码 |
 | 测试用例与报告 | `docs/测试/` | 测试用例集、测试报告、缺陷登记与回归记录 |
-| 数据库脚本 | `db/database_init.sql` | 一键建库与演示数据（根目录同名文件为兼容副本） |
+| 数据库脚本 | `db/database_init.sql`、`db/schema.sql`、`db/data.sql` | 一键建库、DDL/函数/触发器/存储过程、演示与边界数据（根目录 `database_init.sql` 与 `db/init_all.sql` 为兼容副本） |
 | AI 使用日志 | `AI_LOG.md` | L2 实质性协作的六要素逐条记录与未采纳建议说明 |
 
 ## 十、AI 工具使用声明
@@ -217,7 +238,22 @@ mvn clean package -DskipTests
 
 1. **所用工具**：Deepseek、WorkBuddy 等。
 2. **L1 自由使用范围**：代码补全、语法与 API 查询、报错解释、注释与文档润色、单元测试骨架生成——无需逐条记录。
-3. **L2 须声明范围**：需求拆解与用例补全、架构方案比选、数据库与接口设计草案、核心业务规则与算法生成、文档撰写——已按「时间、工具、目的、提示要点、产出摘要、采纳与修改情况」六要素在 `AI_LOG.md` 逐条留痕，并写明未采纳建议及原因。s
-4. **L3 禁止情形自查**：未整包提交 AI 生成的现成项目；未伪造运行结果、测试数据与缺陷记录；未由 AI 代写答辩陈述与问答脚本；未隐瞒工具使用情况。
+3. **L2 须声明范围**：需求拆解与用例补全、架构方案比选、数据库与接口设计草案、核心业务规则与算法生成、文档撰写——已按「时间、工具、目的、提示要点、产出摘要、采纳与修改情况」六要素在 `AI_LOG.md` 逐条留痕，并写明未采纳建议及原因。
+4. **L3 禁止情形自查**：未整包提交 AI 生成的现成项目；未伪造运行结果、测试数据与缺陷记录；未照读 AI 生成的答辩陈述与问答脚本；未隐瞒工具使用情况。
 5. **答辩核查**：所有实质性 AI 协作均可通过 `AI_LOG.md` 与 Git 提交记录核对，本人可对提交代码的调用链、设计取舍与修改理由作出解释。
-| 8080 端口被占用 | 先关掉已有 Tomcat 进程，或改 `conf/server.xml` 的 Connector 端口 |
+
+---
+
+## 十一、提交信息规范
+
+采用 `类型(范围): 改动说明` 格式，单次提交聚焦一件事，便于平台与评委按提交历史追溯变更：
+
+| 类型 | 用途 | 示例 |
+|---|---|---|
+| `feat` | 新增功能或数据库业务规则 | `feat(数据库): 增加成绩等级与学分派生触发器` |
+| `fix` | 修复缺陷或补齐文档缺漏 | `fix(需求): 补全系统边界表与五档分数段标准` |
+| `docs` | 文档与日志更新 | `docs: 补全抽题编号 J-4A 与 AI_LOG 明细` |
+| `refactor` | 不改变外部行为的结构调整 | `refactor(dao): 统一 PreparedStatement 资源关闭` |
+| `chore` | 构建、配置与脚本维护 | `chore: 外置数据库连接配置并更新 .gitignore` |
+
+> 说明：早期通过 GitHub 网页上传产生的 `Update README.md`、`Add files via upload` 属于网页端默认信息；自第 1 轮评语整改起，所有提交均按上述规范执行，并在提交说明中标注修改范围（如「补充需求文档 V1.1」「修复数据库触发器」）。
