@@ -1,176 +1,134 @@
-# 班级学生成绩管理系统（JavaEE 期末大作业）
+# 班级学生成绩管理系统 · Java EE 及高级开发课程设计
 
-> 技术栈：Servlet 4.0 + JSP + JSTL + JDBC + MySQL 8.0 + Maven（WAR）
-> 运行环境：JDK 8 / Tomcat 9.0 / MySQL 8.0
-> 架构：MVC 分层（entity / dao / servlet / filter / util）
-
----
-
-## 一、系统功能
-
-### 1. 教师端
-| 功能 | 说明 |
-|---|---|
-| 成绩录入 | 选择「班级 + 课程 + 考试类型」，整班学生一次提交；已录入的分数自动回填，可直接修改覆盖 |
-| 成绩统计 | 参考人数、平均分、最高分、最低分、及格率、优秀率、五档分数段分布图、成绩排名表 |
-| 权限范围 | 教师只能录入/统计自己任教的课程（`course.teacher_id`） |
-
-### 2. 学生端
-| 功能 | 说明 |
-|---|---|
-| 我的成绩 | 各科分数、等级、学分 |
-| 个人统计 | 平均分、及格率（及格科目/总科目）、班级排名、学分加权均分 |
-| 班级对比 | 每门课与「本班该科平均分」的差值（+ / -） |
-
-### 3. 管理员端
-| 功能 | 说明 |
-|---|---|
-| 控制台 | 班级数、教师数、学生数、课程数、全校及格率、最近录入的 10 条成绩 |
-| 班级管理 | 班级增 / 删 / 改，指定班主任 |
-| 课程管理 | 课程增 / 删 / 改，指定授课教师与学分 |
-| 用户管理 | 教师 / 学生 / 管理员账号的创建、删除、密码重置（重置为 123456） |
-
-### 4. 公共
-- 首页（角色功能引导）、登录、学生自助注册、退出登录
-- 登录状态校验与角色越权拦截（Filter）
-- 全站 UTF-8 中文编码（Filter）
+> 仓库命名：`javaee-cd-2026-24110741108-zengyinhuan`
+> 姓名：曾银环　学号：24110741108　班级：24软工2班
+> 课程：Java EE及高级开发课程设计（任课教师：骆霄）
+> 来源：由本人前期选题仓库 `ClassScoreManager`（https://github.com/huanhuan9191/ClassScoreManager）迁移并按课程设计仓库规范补齐文档与脚本
 
 ---
 
-## 二、目录结构
+## 一、题目信息与边界
 
-```
-ClassScoreManager/
-├── pom.xml                       Maven 配置（war 打包，finalName=ClassScoreManager）
-├── database_init.sql             建库 + 建表 + 演示数据（1 键初始化）
-└── src/main/
-    ├── java/com/score/
-    │   ├── entity/               User / Clazz / Course / Score / ScoreRow / StatResult
-    │   ├── dao/                  UserDAO / ClassDAO / CourseDAO / ScoreDAO
-    │   ├── servlet/              LoginServlet / RegisterServlet / LogoutServlet
-    │   │                         TeacherScoreServlet / ScoreSaveServlet / TeacherStatServlet
-    │   │                         StudentScoreServlet
-    │   │                         AdminDashboardServlet / ClassServlet / CourseServlet / UserServlet
-    │   ├── filter/               EncodingFilter / LoginFilter
-    │   └── util/                 DBUtil / MD5Util
-    └── webapp/
-        ├── WEB-INF/web.xml
-        ├── css/style.css         全站样式（含纯 CSS 柱状图）
-        ├── index.jsp             公开首页
-        ├── login.jsp / register.jsp
-        ├── pages/common/         header.jspf / footer.jspf（统一骨架）
-        ├── pages/teacher/        scoreInput.jsp / statistics.jsp
-        ├── pages/student/        myScore.jsp
-        └── pages/admin/          dashboard.jsp / classManage.jsp / courseManage.jsp / userManage.jsp
-```
+| 项目 | 内容 |
+|---|---|
+| 题目名称 | 班级学生成绩管理系统 |
+| 业务背景 | 面向高校教学班的成绩录入、统计与查询场景，替代分散的 Excel 台账，保证成绩唯一性与统计口径一致 |
+| 核心角色 | 管理员、教师、学生（未登录访客仅可浏览首页与登录/注册） |
+| 必备功能 | 登录与角色权限拦截、学生自助注册、教师按「班级+课程+考试类型」整班录入/覆盖成绩、教师成绩统计与排名、学生成绩查询与个人统计、管理员班级/课程/用户管理 |
+| 主动放弃范围 | 不实现教务排课、学分审核、导入导出 Excel、消息通知；理由是课程设计聚焦成绩主流程与数据一致性，避免越界功能稀释设计深度 |
+
+系统边界、用例与验收标准详见 [docs/需求/需求规格说明书.md](docs/需求/需求规格说明书.md)。
 
 ---
 
-## 三、数据库设计（库名 `class_score_db`）
+## 二、技术栈与运行环境
 
-| 表 | 说明 | 关键字段 |
+| 层次 | 技术 | 版本 |
 |---|---|---|
-| `class` | 班级 | cls_id, cls_name, grade, teacher_id |
-| `user` | 用户（role：0 管理员 / 1 教师 / 2 学生） | uid, username, password(MD5), real_name, role, student_no, class_id |
-| `course` | 课程 | cid, course_name, credit, teacher_id |
-| `score` | 成绩（核心表） | sid, student_id, course_id, score, exam_type，唯一键 (student_id, course_id, exam_type) |
+| 视图 | JSP + JSTL + 纯 CSS 柱状图 | JSTL 1.2 |
+| 控制 | Servlet | javax.servlet-api 4.0.1 |
+| 过滤 | Filter（编码、登录与角色校验） | JavaEE 8 |
+| 数据访问 | JDBC + MySQL Connector/J | 8.0.30 |
+| 数据库 | MySQL | 8.0 |
+| 构建 / 容器 | Maven（WAR） / Tomcat | Maven 3.8+ / Tomcat 9.0 |
+| JDK | Java | 1.8 |
 
-**核心统计 SQL**
-
-```sql
--- 平均分
-SELECT AVG(score) FROM score WHERE course_id=? AND student_id IN (该班学生);
-
--- 及格率
-SELECT SUM(CASE WHEN score >= 60 THEN 1 ELSE 0 END) / COUNT(*) FROM score WHERE ...;
-
--- 班级排名（按平均分降序）
-SELECT student_id, AVG(score) a FROM score s JOIN user u ON s.student_id=u.uid
-WHERE u.class_id=? GROUP BY student_id ORDER BY a DESC;
-```
-
-> 唯一键 `uk_stu_course` 让「录入」用一条 `INSERT ... ON DUPLICATE KEY UPDATE` 完成新增与修改，不会产生重复成绩。
+> 技术基线为 JavaEE8（`javax.*`），**不使用** `jakarta.*`、Tomcat 10+ 或 Spring Boot 3；选型依据与放弃方案见 [docs/设计/架构设计说明书.md](docs/设计/架构设计说明书.md)。
 
 ---
 
-## 四、部署运行
+## 三、运行步骤（他机复现）
 
-> 前置条件：已安装 JDK 8、Tomcat 9、MySQL 8.0，并将 MySQL 的 `bin` 目录加入 PATH（或使用完整路径）。
+### 1. 初始化数据库
 
-### 方式一：一键脚本（Windows）
-1. 打开 `deploy\start-class-score.bat`，把开头的 `JAVA_HOME`、`CATALINA_HOME`、`MYSQL_HOME` 改成你的实际安装路径；
-2. 双击运行，自动启动 MySQL、Tomcat 并打开浏览器。
-
-### 方式二：手动部署
 ```bash
-# 1. 初始化数据库（只需一次；账号密码按你的 MySQL 实际情况调整）
-mysql -h 127.0.0.1 -u root -p --default-character-set=utf8mb4 < database_init.sql
+# 方式 A：一键建库 + 建表 + 演示数据
+mysql -h 127.0.0.1 -u root -p --default-character-set=utf8mb4 < db/init_all.sql
 
-# 2. 打包
-mvn clean package -DskipTests
-
-# 3. 部署：把 target/ClassScoreManager.war 复制到 %TOMCAT_HOME%\webapps\
-# 4. 启动 Tomcat（bin\startup.bat 或 catalina.bat run）
+# 方式 B：分步执行
+mysql -h 127.0.0.1 -u root -p < db/schema.sql
+mysql -h 127.0.0.1 -u root -p < db/data.sql
 ```
 
-访问地址：**http://localhost:8080/ClassScoreManager/**
+### 2. 配置数据库连接（本地，不入库）
 
-> 数据库连接配置在 `src/main/java/com/score/util/DBUtil.java`（URL / USER / PWD），按你的 MySQL 环境修改后重新打包。
+复制 `db/db.properties.example` 为 `db/db.properties`，按本机 MySQL 账号密码修改：
 
-### 方式三：IDEA
-1. `File → Open` 选择 `pom.xml`，等依赖下载完
-2. Maven 面板点「Reload All Maven Projects」
-3. 配置 SmartTomcat：Context Path 填 `/ClassScoreManager`，端口 8080（需先停掉命令行 Tomcat）
-4. Run 后访问上面的地址
+```properties
+db.url=jdbc:mysql://localhost:3306/class_score_db?useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+db.user=root
+db.password=你的本机MySQL密码
+```
 
----
+`db/db.properties` 已加入 `.gitignore`，仓库中**不保存数据库明文密码**；也可通过环境变量 `DB_USER`、`DB_PASSWORD` 覆盖。
 
-## 五、测试账号（密码均为 123456）
+### 3. 打包与部署
+
+```bash
+mvn clean package -DskipTests
+# 将 target/ClassScoreManager.war 复制到 %TOMCAT_HOME%\webapps\
+# 启动 Tomcat 9 后访问 http://localhost:8080/ClassScoreManager/
+```
+
+Windows 一键启动脚本见 `deploy/start-class-score.bat`（需先修改脚本内的 JDK/Tomcat/MySQL 路径）。
+
+### 4. 测试账号（密码统一 123456）
 
 | 角色 | 账号 | 说明 |
 |---|---|---|
-| 管理员 | `admin` | 全部后台功能 |
-| 教师 | `teacher1` | 张明远，任教高等数学 / 数据结构 / Java程序设计 |
-| 教师 | `teacher2` | 李文静，任教大学英语 / 计算机网络 |
-| 学生 | `stu230101` | 张伟，计算机2301班 |
-| 学生 | `stu230201` | 徐明，软件工程2302班 |
-
-演示数据规模：2 个班级、3 名教师、20 名学生、5 门课程、100 条成绩（及格率约 81%）。
+| 管理员 | `admin` | 班级、课程、用户管理 |
+| 教师 | `teacher1` / `teacher2` / `teacher3` | 成绩录入与统计，仅能操作任教课程 |
+| 学生 | `stu230101` / `stu230201` | 我的成绩与个人统计 |
 
 ---
 
-## 六、页面清单
+## 四、仓库目录说明
 
-| 角色 | URL |
-|---|---|
-| 首页 | `/ClassScoreManager/` |
-| 登录 / 注册 | `/login.jsp`、`/registerServlet` |
-| 教师-成绩录入 | `/teacher/scoreInputServlet` |
-| 教师-成绩统计 | `/teacher/statServlet` |
-| 学生-我的成绩 | `/student/myScoreServlet` |
-| 管理员-控制台 | `/admin/dashboardServlet` |
-| 管理员-班级 / 课程 / 用户 | `/admin/classServlet`、`/admin/courseServlet`、`/admin/userServlet?role=2` |
+```
+.
+├── README.md                        题目、技术栈、运行步骤、目录说明、AI 声明
+├── AI_LOG.md                        AI 协作记录（时间、工具、提示要点、采纳与修改）
+├── .gitignore                       排除编译产物、IDE 配置、本地数据库配置与密钥
+├── pom.xml                          Maven 依赖与 WAR 打包配置
+├── db/
+│   ├── init_all.sql                 一键建库 + 建表 + 演示数据
+│   ├── schema.sql                   仅建库与建表（DDL）
+│   ├── data.sql                     仅初始化数据（DML）
+│   └── db.properties.example        数据库连接配置模板
+├── docs/
+│   ├── 需求/需求规格说明书.md        边界、角色、用例、功能/非功能需求、验收标准
+│   ├── 设计/架构设计说明书.md        分层图、模块图、部署图、ADR 决策记录
+│   ├── 设计/数据库设计说明书.md      E-R、表结构、约束、索引设计
+│   ├── 设计/接口清单.md              Servlet 路由、参数、返回与错误码
+│   ├── 测试/测试用例集.md            主流程与异常路径用例
+│   ├── 测试/测试报告.md              执行记录、缺陷与回归
+│   ├── 部署说明.md                   环境准备与部署步骤
+│   └── 安全自查表.md                 SQL 注入、越权、敏感信息自查
+├── deploy/                          Windows 一键启动脚本
+└── src/                             JavaEE8 工程源码（entity / dao / servlet / filter / util / webapp）
+```
 
 ---
 
-## 七、实现要点（答辩可讲）
+## 五、AI 工具使用声明（合规 L1/L2）
 
-1. **MVC 分层**：JSP 只负责展示，Servlet 收参数与转发，DAO 封装 JDBC，实体在各层之间传递。
-2. **批量录入**：表单用同名的 `studentId[] / scoreValue[]` 提交，后端按索引配对，逐条校验 0~100，空值跳过。
-3. **自动新增/修改**：`INSERT ... ON DUPLICATE KEY UPDATE` 依赖唯一键实现 upsert。
-4. **统计在内存完成**：一次查出该班该课全部成绩，再在 Java 里算平均分、及格率、分数段与排名，避免多条 SQL。
-5. **权限控制**：`LoginFilter` 按 URL 前缀（`/teacher/`、`/student/`、`/admin/`）校验 `session` 中的角色，未登录跳登录页，越权返回 403。
-6. **密码安全**：MD5 摘要存储，登录时对明文做 MD5 再比对。
-7. **纯 CSS 图表**：柱状图用 `flex` 布局 + 高度百分比实现，不依赖 ECharts/CDN，断网也能正常显示。
+本课程为 AI 友好型课程。本仓库在开发过程中使用 **WorkBuddy（Claude）** 辅助完成需求文档骨架、架构与数据库文档撰写、接口清单梳理、测试用例设计以及数据库配置安全化改造；前期选题与 MVP 阶段使用过 VS Code AI 插件完成代码补全、SQL 片段与报错解释。
+
+- **L1 自由使用**：代码补全、API 语法查询、报错解释、单元测试骨架，已在本 README 声明。
+- **L2 须声明**：需求拆解、架构方案比选、数据库与接口设计草案、核心业务规则讨论，均在 `AI_LOG.md` 逐条记录提示要点、产出摘要、采纳与人工修改情况。
+- **未采纳的 AI 建议**：拒绝将 `javax.servlet.*` 升级为 `jakarta.*`、拒绝引入 Spring Boot 3 / MyBatis-Plus 分页插件、拒绝把数据库密码硬编码在 `DBUtil.java` 中。
+- **L3 禁止事项**：未整包提交 AI 生成项目；未伪造运行截图、测试数据或提交时序；核心代码本人可完整解释调用链。
+
+全部协作明细见 [AI_LOG.md](AI_LOG.md)。
 
 ---
 
-## 八、常见问题
+## 六、里程碑标签
 
-| 现象 | 处理 |
-|---|---|
-| 页面 500，控制台报 `Communications link failure` | MySQL 没启动，运行启动脚本或 `mysqld --defaults-file=...` |
-| 登录提示账号密码错误 | 确认数据库已执行 `database_init.sql`（密码为 123456 的 MD5） |
-| 中文乱码 | 确认 `EncodingFilter` 生效、数据库为 `utf8mb4`、连接串带 `characterEncoding=utf8` |
-| 教师登录后看不到课程 | 该教师没有任教课程时系统会自动展示全部课程，可用 admin 在「课程管理」里指派 |
-| 8080 端口被占用 | 先关掉已有 Tomcat 进程，或改 `conf/server.xml` 的 Connector 端口 |
+| 标签 | 含义 | 状态 |
+|---|---|---|
+| `v0.1` | 需求冻结（需求规格说明书与用例模型齐备） | 已发布 |
+| `v0.2` | 架构评审通过 | 待后续节点 |
+| `v0.3` | 中期检查一 | 待后续节点 |
+| `v0.5` | 中期检查二 | 待后续节点 |
+| `v1.0` | 答辩验收版本 | 待后续节点 |
