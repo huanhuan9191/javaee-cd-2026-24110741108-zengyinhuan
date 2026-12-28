@@ -82,7 +82,7 @@
                             <td>${r.studentName}</td>
                             <td>
                                 <input type="hidden" name="studentId" value="${r.studentId}">
-                                <input class="input input-score" type="number" step="0.5" min="0" max="100"
+                                <input class="input input-score" type="number" step="0.01" min="0" max="100"
                                        name="scoreValue" value="${r.scoreValue}" placeholder="--">
                             </td>
                             <td>
