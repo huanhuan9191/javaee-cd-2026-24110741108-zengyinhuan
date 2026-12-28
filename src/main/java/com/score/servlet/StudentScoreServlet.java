@@ -10,6 +10,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,10 +36,20 @@ public class StudentScoreServlet extends HttpServlet {
 
         // 每门课与班级平均分的对比
         List<Double> classAvgList = new ArrayList<Double>();
+        // 差值在服务端用 BigDecimal 保留 1 位小数，避免 double 减法产生 19.989999999999995 这类浮点尾数
+        List<String> diffTextList = new ArrayList<String>();
+        List<Boolean> diffNonNegativeList = new ArrayList<Boolean>();
         double creditSum = 0;
         double weighted = 0;
         for (Score s : scores) {
-            classAvgList.add(scoreDAO.classCourseAvg(student.getClassId(), s.getCourseId(), s.getExamType()));
+            double avg = scoreDAO.classCourseAvg(student.getClassId(), s.getCourseId(), s.getExamType());
+            classAvgList.add(avg);
+            BigDecimal diff = BigDecimal.valueOf(s.getScore())
+                    .subtract(BigDecimal.valueOf(avg))
+                    .setScale(1, RoundingMode.HALF_UP);
+            boolean nonNegative = diff.signum() >= 0;
+            diffNonNegativeList.add(nonNegative);
+            diffTextList.add((nonNegative ? "+" : "") + diff.toPlainString());
             creditSum += s.getCredit();
             weighted += s.getScore() * s.getCredit();
         }
@@ -46,6 +58,8 @@ public class StudentScoreServlet extends HttpServlet {
 
         request.setAttribute("scores", scores);
         request.setAttribute("classAvgList", classAvgList);
+        request.setAttribute("diffTextList", diffTextList);
+        request.setAttribute("diffNonNegativeList", diffNonNegativeList);
         request.setAttribute("subjectCount", (int) summary[0]);
         request.setAttribute("avgScore", Math.round(summary[1] * 100) / 100.0);
         request.setAttribute("passCount", (int) summary[2]);

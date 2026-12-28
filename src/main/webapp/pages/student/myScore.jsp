@@ -76,11 +76,11 @@
                         <td class="num muted">${cavg}</td>
                         <td>
                             <c:choose>
-                                <c:when test="${s.score - cavg >= 0}">
-                                    <span class="badge badge-pass">+<fmt:formatNumber value="${s.score - cavg}" pattern="0.0"/></span>
+                                <c:when test="${diffNonNegativeList[st.index]}">
+                                    <span class="badge badge-pass">${diffTextList[st.index]}</span>
                                 </c:when>
                                 <c:otherwise>
-                                    <span class="badge badge-fail"><fmt:formatNumber value="${s.score - cavg}" pattern="0.0"/></span>
+                                    <span class="badge badge-fail">${diffTextList[st.index]}</span>
                                 </c:otherwise>
                             </c:choose>
                         </td>
