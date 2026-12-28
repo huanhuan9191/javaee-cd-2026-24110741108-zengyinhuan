@@ -46,7 +46,9 @@ public class CourseServlet extends HttpServlet {
                 c.setCredit(3.0);
             }
             c.setTeacherId(TeacherScoreServlet.parseInt(request.getParameter("teacherId"), 0));
-            if (c.getCid() == 0) {
+            if (c.getCourseName().isEmpty()) {
+                msg = "error_empty";   // 必填校验：空课程名不写库
+            } else if (c.getCid() == 0) {
                 courseDAO.insert(c);
                 msg = "add";
             } else {

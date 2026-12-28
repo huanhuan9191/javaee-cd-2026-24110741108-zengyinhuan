@@ -131,11 +131,28 @@ public class UserDAO {
     }
 
     public List<User> listByRole(int role) {
-        String sql = BASE_SQL + "WHERE u.role = ? ORDER BY u.class_id, u.student_no, u.uid";
+        return listByRole(role, "");
+    }
+
+    /** 按角色 + 关键字（姓名 / 账号 / 学号 / 手机号模糊匹配）筛选，参数化绑定防注入 */
+    public List<User> listByRole(int role, String keyword) {
+        String kw = keyword == null ? "" : keyword.trim();
+        String sql = BASE_SQL + "WHERE u.role = ?";
+        if (!kw.isEmpty()) {
+            sql += " AND (u.real_name LIKE ? OR u.username LIKE ? OR u.student_no LIKE ? OR u.phone LIKE ?)";
+        }
+        sql += " ORDER BY u.class_id, u.student_no, u.uid";
         List<User> list = new ArrayList<User>();
         try (Connection conn = DBUtil.getConn();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, role);
+            if (!kw.isEmpty()) {
+                String like = "%" + kw + "%";
+                ps.setString(2, like);
+                ps.setString(3, like);
+                ps.setString(4, like);
+                ps.setString(5, like);
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(map(rs));

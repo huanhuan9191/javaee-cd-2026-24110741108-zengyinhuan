@@ -25,8 +25,10 @@ public class UserServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         int role = TeacherScoreServlet.parseInt(request.getParameter("role"), 1);
+        String keyword = nvl(request.getParameter("keyword"));
         request.setAttribute("role", role);
-        request.setAttribute("users", userDAO.listByRole(role));
+        request.setAttribute("keyword", keyword);
+        request.setAttribute("users", userDAO.listByRole(role, keyword));
         request.setAttribute("classes", classDAO.listAll());
         request.getRequestDispatcher("/pages/admin/userManage.jsp").forward(request, response);
     }
@@ -45,18 +47,25 @@ public class UserServlet extends HttpServlet {
             msg = "reset";
         } else {
             String username = nvl(request.getParameter("username"));
-            User u = new User();
-            u.setUsername(username);
-            u.setRealName(nvl(request.getParameter("realName")));
-            u.setRole(TeacherScoreServlet.parseInt(request.getParameter("role"), 2));
-            u.setStudentNo(nvl(request.getParameter("studentNo")));
-            u.setPhone(nvl(request.getParameter("phone")));
-            u.setClassId(TeacherScoreServlet.parseInt(request.getParameter("classId"), 0));
+            String realName = nvl(request.getParameter("realName"));
+            if (username.isEmpty() || realName.isEmpty()) {
+                msg = "error_empty";
+            } else if (userDAO.existsUsername(username)) {
+                msg = "error_exists";
+            } else {
+                User u = new User();
+                u.setUsername(username);
+                u.setRealName(realName);
+                u.setRole(TeacherScoreServlet.parseInt(request.getParameter("role"), 2));
+                u.setStudentNo(nvl(request.getParameter("studentNo")));
+                u.setPhone(nvl(request.getParameter("phone")));
+                u.setClassId(TeacherScoreServlet.parseInt(request.getParameter("classId"), 0));
 
-            String pwd = nvl(request.getParameter("password"));
-            u.setPassword(MD5Util.md5(pwd.isEmpty() ? "123456" : pwd));
-            userDAO.insert(u);
-            msg = "add";
+                String pwd = nvl(request.getParameter("password"));
+                u.setPassword(MD5Util.md5(pwd.isEmpty() ? "123456" : pwd));
+                userDAO.insert(u);
+                msg = "add";
+            }
         }
 
         String role = request.getParameter("role");

@@ -7,6 +7,7 @@
 <c:if test="${param.msg == 'add'}"><div class="alert alert-success">班级已新增</div></c:if>
 <c:if test="${param.msg == 'edit'}"><div class="alert alert-success">班级信息已更新</div></c:if>
 <c:if test="${param.msg == 'del'}"><div class="alert alert-success">班级已删除（该班学生需另行调整）</div></c:if>
+<c:if test="${param.msg == 'error_empty'}"><div class="alert alert-error">班级名称不能为空，未写入数据库</div></c:if>
 
 <div class="card">
     <div class="card-title">新增 / 修改班级<span class="sub">点击右侧「编辑」会把该行数据填入下方表单</span></div>

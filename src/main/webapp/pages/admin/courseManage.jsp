@@ -7,6 +7,7 @@
 <c:if test="${param.msg == 'add'}"><div class="alert alert-success">课程已新增</div></c:if>
 <c:if test="${param.msg == 'edit'}"><div class="alert alert-success">课程信息已更新</div></c:if>
 <c:if test="${param.msg == 'del'}"><div class="alert alert-success">课程已删除</div></c:if>
+<c:if test="${param.msg == 'error_empty'}"><div class="alert alert-error">课程名称不能为空，未写入数据库</div></c:if>
 
 <div class="card">
     <div class="card-title">新增 / 修改课程</div>

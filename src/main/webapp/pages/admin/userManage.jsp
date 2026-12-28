@@ -7,11 +7,26 @@
 <c:if test="${param.msg == 'add'}"><div class="alert alert-success">账号已创建，初始密码为提交时填写的密码（留空则默认 123456）</div></c:if>
 <c:if test="${param.msg == 'reset'}"><div class="alert alert-success">密码已重置为 123456</div></c:if>
 <c:if test="${param.msg == 'del'}"><div class="alert alert-success">账号已删除</div></c:if>
+<c:if test="${param.msg == 'error_empty'}"><div class="alert alert-error">账号与姓名为必填项，未写入数据库</div></c:if>
+<c:if test="${param.msg == 'error_exists'}"><div class="alert alert-error">该账号已存在，请换一个账号</div></c:if>
 
 <div class="tabs">
     <a href="${ctx}/admin/userServlet?role=1" class="${role == 1 ? 'on' : ''}">教师</a>
     <a href="${ctx}/admin/userServlet?role=2" class="${role == 2 ? 'on' : ''}">学生</a>
     <a href="${ctx}/admin/userServlet?role=0" class="${role == 0 ? 'on' : ''}">管理员</a>
+</div>
+
+<div class="card">
+    <div class="card-title">按关键字筛选<span class="sub">支持姓名 / 账号 / 学号 / 手机号模糊匹配</span></div>
+    <form class="form-row" action="${ctx}/admin/userServlet" method="get">
+        <input type="hidden" name="role" value="${role}">
+        <div class="field">
+            <label>关键字</label>
+            <input class="input" type="text" name="keyword" value="<c:out value='${keyword}'/>" placeholder="如 张伟 / stu230101 / 2023010101">
+        </div>
+        <button class="btn btn-primary" type="submit">筛选</button>
+        <a class="btn btn-ghost" href="${ctx}/admin/userServlet?role=${role}">清空</a>
+    </form>
 </div>
 
 <div class="card">

@@ -43,7 +43,9 @@ public class ClassServlet extends HttpServlet {
             c.setClsName(nvl(request.getParameter("clsName")));
             c.setGrade(nvl(request.getParameter("grade")));
             c.setTeacherId(TeacherScoreServlet.parseInt(request.getParameter("teacherId"), 0));
-            if (c.getClsId() == 0) {
+            if (c.getClsName().isEmpty()) {
+                msg = "error_empty";   // 必填校验：空班级名不写库
+            } else if (c.getClsId() == 0) {
                 classDAO.insert(c);
                 msg = "add";
             } else {
