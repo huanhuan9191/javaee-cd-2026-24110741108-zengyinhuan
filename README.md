@@ -8,7 +8,7 @@
 > **技术栈**：Servlet 4.0 + JSP + JSTL + JDBC + MySQL 8.0 + Maven（WAR）
 > **运行环境**：JDK 8 / Tomcat 9.0 / MySQL 8.0
 > **架构**：MVC 分层（entity / dao / servlet / filter / util）
-> **仓库标签**：`v0.1` 需求冻结 → `v0.2` 架构评审 → `v0.5` 中期版本 → `v1.0` 答辩验收版本
+> **仓库标签**：`v0.1` 需求冻结 → `v1.0` 答辩验收版本（含第 1 轮评语整改、Tomcat 端到端实测与 BUG-003～BUG-005 修复）
 
 ---
 
