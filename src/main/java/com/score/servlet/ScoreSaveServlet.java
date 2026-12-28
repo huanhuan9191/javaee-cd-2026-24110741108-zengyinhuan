@@ -1,12 +1,16 @@
 package com.score.servlet;
 
+import com.score.dao.CourseDAO;
 import com.score.dao.ScoreDAO;
+import com.score.entity.Course;
+import com.score.entity.User;
 
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * 教师 - 批量保存成绩：一次提交整班分数，自动区分新增/修改
@@ -15,11 +19,20 @@ import java.io.IOException;
 public class ScoreSaveServlet extends HttpServlet {
 
     private final ScoreDAO scoreDAO = new ScoreDAO();
+    private final CourseDAO courseDAO = new CourseDAO();
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        User teacher = (User) request.getSession().getAttribute("loginUser");
         int classId = TeacherScoreServlet.parseInt(request.getParameter("classId"), 0);
         int courseId = TeacherScoreServlet.parseInt(request.getParameter("courseId"), 0);
+
+        // 服务端课程归属校验：教师只能保存自己任教课程的成绩，防止直接构造 POST 越权写库
+        if (teacher == null || !ownsCourse(teacher, courseId)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "仅可录入本人任教课程的成绩");
+            return;
+        }
+
         String examType = request.getParameter("examType");
         if (examType == null || examType.trim().isEmpty()) {
             examType = "期末";
@@ -57,6 +70,16 @@ public class ScoreSaveServlet extends HttpServlet {
         response.sendRedirect(ctx + "/teacher/scoreInputServlet?classId=" + classId
                 + "&courseId=" + courseId + "&examType=" + enc(examType)
                 + "&saved=" + saved + "&skipped=" + skipped);
+    }
+
+    private boolean ownsCourse(User teacher, int courseId) {
+        List<Course> mine = courseDAO.listByTeacher(teacher.getUid());
+        for (Course c : mine) {
+            if (c.getCid() == courseId) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String enc(String s) {

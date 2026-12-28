@@ -33,7 +33,8 @@ public class TeacherStatServlet extends HttpServlet {
 
         List<Clazz> classes = classDAO.listAll();
         List<Course> courses = courseDAO.listByTeacher(teacher.getUid());
-        if (courses.isEmpty()) {
+        boolean hasOwnCourse = !courses.isEmpty();
+        if (!hasOwnCourse) {
             courses = courseDAO.listAll();
         }
 
@@ -44,6 +45,12 @@ public class TeacherStatServlet extends HttpServlet {
         String examType = request.getParameter("examType");
         if (examType == null || examType.trim().isEmpty()) {
             examType = "期末";
+        }
+
+        // 服务端课程归属校验：有任教课程的教师只能统计本人课程，改参数直连也返回 403
+        if (hasOwnCourse && !containsCourse(courses, courseId)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "仅可统计本人任教课程的成绩");
+            return;
         }
 
         String className = "";
@@ -68,5 +75,14 @@ public class TeacherStatServlet extends HttpServlet {
         request.setAttribute("courseId", courseId);
         request.setAttribute("examType", examType);
         request.getRequestDispatcher("/pages/teacher/statistics.jsp").forward(request, response);
+    }
+
+    private boolean containsCourse(List<Course> courses, int courseId) {
+        for (Course c : courses) {
+            if (c.getCid() == courseId) {
+                return true;
+            }
+        }
+        return false;
     }
 }
