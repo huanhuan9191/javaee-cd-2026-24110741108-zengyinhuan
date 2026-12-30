@@ -24,7 +24,7 @@
 | 级别 | 适用范围 | 留痕要求 | 本仓库对应情况 |
 |---|---|---|---|
 | L1 自由使用 | 代码补全、语法与 API 查询、报错解释、注释与文档润色、单元测试骨架生成 | 无需逐条记录，但须在 `README.md` 声明所用工具 | 已在 `README.md` 第十节声明 |
-| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库与接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录六要素 | 见第三节 AI-01～AI-23 |
+| L2 须声明 | 架构方案比选、需求拆解与用例补全、数据库与接口设计草案、核心业务规则与算法生成、重构方案 | 本文件逐条记录六要素 | 见第三节 AI-01～AI-27 |
 | L3 禁止 | 整包提交 AI 生成的完整项目；伪造运行结果、测试数据与缺陷记录；由 AI 代写答辩陈述与问答脚本并照读；隐瞒工具使用 | — | 无此类情形 |
 
 ## 三、AI 协作记录明细（六要素）
@@ -54,6 +54,11 @@
 | AI-21 | 2026-12-28 16:20 | WorkBuddy（Claude） | 本地部署实测并修复实测发现的 3 个缺陷 | 在本机 Tomcat 9.0.117 + JDK 8 + MySQL 8.0.29 部署 WAR，用带会话的 HTTP 请求逐项验证登录分流、整班保存、统计、越权拦截；针对实测现象修复：学生端差值浮点尾数（改用 `BigDecimal` 保留 1 位小数）、接口清单/用例与登录失败实现不一致、教师可改 `courseId` 越权写库（新增服务端课程归属校验返回 403） | `servlet/StudentScoreServlet.java`、`pages/student/myScore.jsp`、`servlet/ScoreSaveServlet.java`、`servlet/TeacherStatServlet.java`、`docs/测试/测试报告.md`（第八节 E2E-01～E2E-20）、`docs/测试/缺陷登记与回归记录.md`（BUG-003～BUG-005）、`docs/设计/接口清单.md`、`docs/设计/架构设计说明书.md`、`docs/需求/需求规格说明书.md` | 采纳实测驱动修复；**未采纳**「直接改文档声称 `fmt:formatNumber` 可用」建议，定位为 `javax.servlet:jstl:1.2` 在 Tomcat 9.0.117 下未按 pattern 生效后改为服务端格式化；所有 E2E 结果均为本机真实返回，未覆盖的注册 POST、管理端增删改与浏览器 UI 细节已在报告中标为待本人补测 |
 | AI-22 | 2026-12-28 16:40 | WorkBuddy（Claude） | 制作答辩 PPT 与答辩准备材料 | 按《考核大纲》10 分钟流程（开场 0:40 / 陈述 3 分钟 / 演示 2 分 20 秒 / 质询 4 分钟）与第 1 轮评语整改闭环，生成 12 页答辩 PPT、演示操作脚本、质询自测题与答辩前检查清单 | `E:/code/答辩材料/`（PPT、演示脚本、质询题库、检查清单，独立于仓库） | 采纳「要点卡 + 操作步骤 + 自测题」形式；**未采纳**「逐字稿照读」建议，因《设计方案》表 9 L3 明确禁止由 AI 代写答辩陈述并照读，故只提供提纲与证据定位，口头表达与追问应答由本人组织 |
 | AI-23 | 2026-12-28 20:00 | WorkBuddy（Claude） | 浏览器端 36 条 UI 细项逐条点检与缺陷修复 | 用 Edge 159 无头浏览器经 CDP 建独立 Cookie 上下文，按 `测试用例集.md` TC-01～TC-36 逐条真实渲染、表单交互、SQL 复算核对；针对实测现象修复：分数框 `step=0.5` 拦截五档临界值保存（改 0.01）、班级/课程必填服务端校验、用户关键字参数化筛选与重名前置校验（消除 500 异常报告泄露堆栈）；同步修正差值精度与未分班排名显示的文档表述，并把 36 条逐条证据填入测试报告第二节 | `pages/teacher/scoreInput.jsp`、`servlet/ClassServlet.java`、`servlet/CourseServlet.java`、`servlet/UserServlet.java`、`dao/UserDAO.java`、`pages/admin/*.jsp`、`docs/测试/测试报告.md`（第二节 2.1 明细）、`docs/测试/测试用例集.md`、`docs/测试/缺陷登记与回归记录.md`（BUG-006～BUG-009、R-04）、`docs/需求/需求规格说明书.md`、`docs/设计/接口清单.md`、`README.md` | 采纳实测驱动修复；**未采纳**「把断言放宽直接判通过」建议，定位为真实缺陷后修代码/修文档并逐条回归；所有证据均为本机真实返回，未伪造任何通过结论 |
+| AI-24 | 2026-12-30 09:30 | WorkBuddy（Claude） | 第 2 轮评语逐条事实核对与整改对照表 | 针对评语提到的 `AdminScoreServlet`、需求 2.2.1 序号 5、`TeacherScoreServlet.java` 第 134 行 `conflict`、`StudentScoreServlet` 第 87 行、数据库设计 3.2 节 `update_time`/`modify_time`、API-07 编号等，逐一 grep 源码、文档与数据库字段，区分「真实问题」与「AI 评语推断不准」；再按 12 条建议给出核对结论与处置 | 新增 `docs/设计/第2轮评语整改对照表.md`；`docs/设计/架构设计说明书.md` 1.7 补「评语—真实实现」映射 | **未采纳**「照评语新建 `AdminScoreServlet` 并实现 `calculateStatistics()`」：该文件不存在、需求序号 5 实为教师录入页，统计已由 `TeacherStatServlet` + `ScoreDAO.statByClassCourse()` 实现（序号 7 / FR-09），且需求 2.2.2 明确不纳入越界功能；改为补充映射说明便于老师复核 |
+| AI-25 | 2026-12-30 10:00 | WorkBuddy（Claude） | 班级平均分查询复用与删除班级缺陷修复 | 按评语「未缓存班级平均分导致重复查询」的实质诉求，把 `StudentScoreServlet` 循环内逐门课调用 `classCourseAvg()` 的 N+1 查询改为一次分组查询取回 Map 复用；补测 TC-AM-04 时发现 `ClassDAO.delete()` 未校验班级下学生，会产生孤儿学生，补前置校验与页面提示 | `dao/ScoreDAO.java`（`classCourseAvgMap`）、`servlet/StudentScoreServlet.java`、`dao/ClassDAO.java`（`countStudents`）、`servlet/ClassServlet.java`、`pages/admin/classManage.jsp`、`docs/设计/数据库设计说明书.md`（查询模式表）、`docs/设计/接口清单.md`（API-07 依赖与 API-09 映射）、`docs/需求/需求规格说明书.md`（FR-14 / UC-08） | 采纳优化方向但**未采纳**评语建议的方法名 `getClassAvgScore(courseId, clazzId)`：现有 `classCourseAvg` 已含考试类型维度，新增批量方法 `classCourseAvgMap` 才能保持统计口径一致；修复 BUG-010 后经本机 `mvn -o package` 编译、WAR 重新部署与 TC-AM-04/05 实测验证 |
+| AI-26 | 2026-12-30 10:40 | WorkBuddy（Claude） | 可演示边界场景与文档一致性修正 | 核对发现 `db/data.sql` 已覆盖 100/0/60 分与五档临界值，故不改默认数据以免破坏既有实测证据，改为新增可选演示脚本（具名学生 A/B/C 跨课程场景 + 触发器派生复核 SQL）；同时修正核对中发现的 API-07 属性行为旧 `ScoreRow`/`weightedAvg` 模型、补 API-05「无 `conflict` 状态」注记、补 score 表时间字段命名注记 | 新增 `db/demo_boundary_cases.sql`；`db/data.sql`（注释）、`docs/设计/接口清单.md`（API-05/API-07）、`docs/设计/数据库设计说明书.md`（3.4 节注记与第五节查询模式）、`README.md`（提交规范） | **未采纳**「直接把三条用例写进 `db/data.sql` 覆盖已有行」：会改变均分/及格率等统计口径，导致测试报告既有证据数字与数据不符；改为独立可选脚本，答辩演示后重新执行 `db/database_init.sql` 即可恢复 |
+| AI-27 | 2026-12-30 11:20 | WorkBuddy（Claude） | 管理员端班级管理专项补测与测试文档同步 | 按评语补 TC-AM-04（删除含学生的班级）、TC-AM-05（修改班主任）：部署修复版 WAR 后用 Edge 159 无头浏览器 CDP 独立上下文真实登录、真实表单 POST、读取 DOM 提示并用 SQL 复核；把逐条证据写入测试报告 2.2 节，同步用例集、缺陷登记（BUG-010 / R-05）、汇总口径 | `E:/code/_ui/checkAM.mjs`、`runAM.log`、`results.json`；`docs/测试/测试报告.md`（2.2 节、汇总 62 项、第四/五节）、`docs/测试/测试用例集.md`、`docs/测试/缺陷登记与回归记录.md` | **未采纳**「把两条用例直接补写为通过」：全部先真实执行再据实填写；TC-AM-04 首次执行暴露 BUG-010，修复并部署新 WAR 后完成 R-05 回归才记通过；累计 62 项实测、10 条缺陷全部关闭 |
+
 ## 四、AI 使用边界与人工把关
 
 - **AI 承担**：样板代码（POJO/DAO/Servlet/JSP）初稿、SQL 与初始化数据、样式与静态页面、文档结构化撰写、排错建议。
@@ -65,8 +70,8 @@
 
 | 核对项 | 结论 | 证据位置 |
 |---|---|---|
-| 六要素（时间/工具/目的/提示要点/产出摘要/采纳与修改）齐全 | 通过 | 第三节 AI-01～AI-23 |
-| 含「未采纳建议及原因」记录 | 通过 | AI-01、AI-02、AI-04、AI-06、AI-07、AI-09、AI-12、AI-15、AI-18、AI-19、AI-20、AI-21、AI-22、AI-23 |
+| 六要素（时间/工具/目的/提示要点/产出摘要/采纳与修改）齐全 | 通过 | 第三节 AI-01～AI-27 |
+| 含「未采纳建议及原因」记录 | 通过 | AI-01、AI-02、AI-04、AI-06、AI-07、AI-09、AI-12、AI-15、AI-18、AI-19、AI-20、AI-21、AI-22、AI-23、AI-24、AI-25、AI-26、AI-27 |
 | 4 张表与 `db/schema.sql`、`db/database_init.sql` 字段一致 | 通过 | `db/schema.sql`、`db/database_init.sql`、`docs/设计/数据库设计说明书.md` |
 | 11 个 Servlet 路由与 `LoginFilter` 前缀规则一致 | 通过 | `docs/设计/接口清单.md`、`docs/设计/架构设计说明书.md` 1.7 节 |
 | 数据库触发器与需求 3.5 节五档分段标准一致 | 通过（本机 MySQL 8.0.29 实测） | `fn_score_grade()`、`fn_score_credit()`、`trg_score_before_insert/update`、`db/data.sql` |
