@@ -8,7 +8,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 成绩数据访问层：录入、查询、统计（平均分 / 及格率 / 优秀率 / 分数段 / 排名）
@@ -246,6 +248,32 @@ public class ScoreDAO {
         } catch (Exception e) {
             throw new RuntimeException("统计班级平均分失败", e);
         }
+    }
+
+    /**
+     * 一次性取回某班「全部课程 × 考试类型」的平均分，供学生端班级对比复用。
+     * 第 2 轮评语整改：原先 StudentScoreServlet 在循环里逐门课调用 classCourseAvg()，
+     * 形成 N+1 次查询；改为一次分组查询后在 Java 内存按 key 复用，SQL 次数由 N 降为 1。
+     * key 规则：courseId + "|" + examType，与 Score.getCourseId()/getExamType() 对应。
+     */
+    public Map<String, Double> classCourseAvgMap(int classId) {
+        String sql = "SELECT s.course_id, s.exam_type, IFNULL(AVG(s.score),0) AS avg_score "
+                + "FROM score s JOIN user u ON s.student_id = u.uid "
+                + "WHERE u.class_id = ? GROUP BY s.course_id, s.exam_type";
+        Map<String, Double> map = new HashMap<String, Double>();
+        try (Connection conn = DBUtil.getConn();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, classId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    map.put(rs.getInt("course_id") + "|" + rs.getString("exam_type"),
+                            StatResult.round(rs.getDouble("avg_score")));
+                }
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("批量统计班级平均分失败", e);
+        }
+        return map;
     }
 
     public int countAll() {
