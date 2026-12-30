@@ -102,6 +102,20 @@ public class ClassDAO {
         }
     }
 
+    /** 统计班级下的学生人数（BUG-010：删除前校验，避免产生孤儿学生） */
+    public int countStudents(int clsId) {
+        try (Connection conn = DBUtil.getConn();
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT COUNT(*) FROM user WHERE class_id = ? AND role = 2")) {
+            ps.setInt(1, clsId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("统计班级学生数失败", e);
+        }
+    }
+
     public boolean delete(int clsId) {
         try (Connection conn = DBUtil.getConn();
              PreparedStatement ps = conn.prepareStatement("DELETE FROM class WHERE cls_id = ?")) {

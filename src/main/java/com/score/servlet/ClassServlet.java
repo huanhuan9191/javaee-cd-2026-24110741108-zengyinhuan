@@ -35,8 +35,13 @@ public class ClassServlet extends HttpServlet {
 
         if ("delete".equals(action)) {
             int clsId = TeacherScoreServlet.parseInt(request.getParameter("clsId"), 0);
-            classDAO.delete(clsId);
-            msg = "del";
+            // BUG-010：班级下仍有学生时禁止删除，避免 user.class_id 指向已不存在的班级
+            if (classDAO.countStudents(clsId) > 0) {
+                msg = "error_has_student";
+            } else {
+                classDAO.delete(clsId);
+                msg = "del";
+            }
         } else {
             Clazz c = new Clazz();
             c.setClsId(TeacherScoreServlet.parseInt(request.getParameter("clsId"), 0));
